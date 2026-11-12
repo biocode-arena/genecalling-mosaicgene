@@ -22,13 +22,12 @@ Rank 4 of 20 in the genecalling Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How MosaicGene works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-The program scans FASTA contigs on both strands for ATG, GTG and TTG starts, including candidates truncated at either contig end.
-It chooses one input-wide stop set by comparing greedy ORF coverage under three configurations and, when needed, the frequency of long ORFs spanning the released codon.
-Long ORFs seed hexamer counts, which are compared with background counts from every position on both strands.
-Ten GC-bin models share counts through Gaussian smoothing and use background-proportional pseudocounts.
-Candidate scores combine in-frame hexamer log odds, length, start-codon preferences and upstream AG-rich motifs, with different weights for small inputs and bonuses for short-contig truncations.
-An interval dynamic program applies overlap penalties and same-frame exclusion checks.
-Open 3′ candidates compete during selection but are omitted from the GFF3 CDS output.
+- Scans both strands for ATG, GTG and TTG starts, including candidates truncated at either contig end
+- Picks one of three global stop sets by ORF coverage and, if needed, how often long ORFs span codons removed from the set
+- Compares hexamer counts seeded from long ORFs with background counts from every position on both strands
+- Smooths counts across ten GC-bin models with Gaussian weighting and background-proportional pseudocounts
+- Selects candidates by interval dynamic programming with overlap penalties and same-frame exclusion
+- Omits candidates with an open 3′ end from GFF3 CDS output after allowing them to compete during selection
 
 ## Design compared with established tools
 

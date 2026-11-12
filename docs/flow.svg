@@ -55,7 +55,7 @@
 <rect x="16" y="656" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
 <text x="28" y="675.96" font-size="11" fill="#56657a" font-weight="600">Model training</text>
 <text x="28" y="698.04" font-size="14" fill="#202c3a" font-weight="600">Fit GC-binned hexamer models</text>
-<text x="28" y="718.32" font-size="12" fill="#56657a">Pool counts across 10 GC bins with Gaussian σ=1; smooth</text>
+<text x="28" y="718.32" font-size="12" fill="#56657a">Pool counts across 10 GC bins with Gaussian σ=1 bin; smooth</text>
 <text x="28" y="733.32" font-size="12" fill="#56657a">background by +1 and coding with mass 1,000.</text>
 </g>
 <g data-stage="coding">

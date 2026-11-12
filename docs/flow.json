@@ -348,7 +348,7 @@
     {
       "id": "models",
       "title": "Fit GC-binned hexamer models",
-      "detail": "Pool counts across 10 GC bins with Gaussian σ=1; smooth background by +1 and coding with mass 1,000.",
+      "detail": "Pool counts across 10 GC bins with Gaussian σ=1 bin; smooth background by +1 and coding with mass 1,000.",
       "methods": [
         "model_training/model_choice/gc_content_selection"
       ],
