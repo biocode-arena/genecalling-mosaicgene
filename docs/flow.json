@@ -1,0 +1,757 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "MosaicGene",
+  "category": "genecalling",
+  "source": {
+    "files": [
+      "build.sh",
+      "main.cpp",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "genome",
+      "label": "Genomic DNA",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "genes",
+      "label": "Gene calls",
+      "format": "GFF3"
+    }
+  ],
+  "stages": [
+    {
+      "id": "enumerate",
+      "title": "Scan six reading frames",
+      "detail": "Read DNA; enumerate ORFs ≥90 nt under three stop rules, using ATG/GTG/TTG or edge starts; retain open ends.",
+      "methods": [
+        "candidate_generation/orf_enumeration/six_frame_orf_scan",
+        "candidate_generation/sequence_edges/partial_genes_at_sequence_edges"
+      ],
+      "condition": null,
+      "drops": "ORFs <90 nt or cut by ambiguity",
+      "reads": [
+        "genome"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            5,
+            5
+          ],
+          "snippet": "exec \"$base/genecaller\" \"$1\" \"$2\" \"${3:-1}\""
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            36,
+            36
+          ],
+          "snippet": "ifstream in(argv[1]);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            36,
+            36
+          ],
+          "snippet": "c.rev=reversecomp(c.s);total+=c.s.size();"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            37,
+            37
+          ],
+          "snippet": "stdorfs=findorfs(cs,0), alt1=findorfs(cs,1), alt2=findorfs(cs,2);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            17,
+            17
+          ],
+          "snippet": "ci++)for(int d=0;d<2;d++)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            17,
+            17
+          ],
+          "snippet": "for(int f=0;f<3;f++)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            15,
+            15
+          ],
+          "snippet": "(s[p]=='A'||s[p]=='G'||s[p]=='T') && s[p+1]=='T' && s[p+2]=='G'"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            17,
+            17
+          ],
+          "snippet": "if(partial)ss.insert(ss.begin(),f);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            17,
+            17
+          ],
+          "snippet": "if(!ss.empty()&&p+3-ss.front()>=90)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            17,
+            17
+          ],
+          "snippet": "if(invalid||stop(s,p,code)){if(!invalid)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            17,
+            17
+          ],
+          "snippet": "begin=p+3; starts.clear();"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            17,
+            17
+          ],
+          "snippet": "out.push_back({ci,d,starts.front(),end,f,move(starts),partial,true});"
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Compare stop-rule coverage",
+      "detail": "For each rule, greedily sum lengths of ORFs ≥180 nt, longest first, allowing overlaps ≤45 nt.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            24,
+            24
+          ],
+          "snippet": "if(o.b-o.a>=180)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            23,
+            23
+          ],
+          "snippet": "return a.score>b.score;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            23,
+            23
+          ],
+          "snippet": "if(min(r,p.second)-max(l,p.first)>overlap)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            24,
+            24
+          ],
+          "snippet": "auto chosen=greedy(move(gs),cs,45);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            24,
+            24
+          ],
+          "snippet": "for(auto&g:chosen)sum+=g.b-g.a;"
+        }
+      ]
+    },
+    {
+      "id": "crossings",
+      "title": "Test internal stop codons",
+      "detail": "In ORFs ≥330 nt, test the fraction crossing TGA/TAG internally against 0.08+1.1×max(0,GC−0.35).",
+      "methods": [],
+      "condition": "If coverage tests need support",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            27,
+            27
+          ],
+          "snippet": "if(o.b-o.a>=330)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            28,
+            28
+          ],
+          "snippet": "auto selected=greedy(move(gs),cs,45);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            32,
+            32
+          ],
+          "snippet": "for(int p=g.a+120;p+120<g.b;p+=3) if(s.compare(p,3,cod)==0){crossed++;break;}"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            34,
+            34
+          ],
+          "snippet": "return selected.empty()?0.0:double(crossed)/selected.size();"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            38,
+            38
+          ],
+          "snippet": "double cross_threshold=0.08+1.1*max(0.0,gc-0.35);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            40,
+            40
+          ],
+          "snippet": "cv1>cv0*1.10 || crossing_fraction(alt1,cs,\"TGA\")>cross_threshold"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            41,
+            41
+          ],
+          "snippet": "cv2>cv0*1.10 || crossing_fraction(alt2,cs,\"TAG\")>cross_threshold"
+        }
+      ]
+    },
+    {
+      "id": "stop_rule",
+      "title": "Choose one stop rule",
+      "detail": "Ignore TGA/TAG if coverage is >1.035×standard and >1.03×rival, plus >1.10×standard or codon support.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            16,
+            16
+          ],
+          "snippet": "(s[p+1]=='A'&&s[p+2]=='G'&&code!=2)||(s[p+1]=='G'&&s[p+2]=='A'&&code!=1)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            40,
+            40
+          ],
+          "snippet": "if(cv1>cv0*1.035 && cv1>cv2*1.03 && (cv1>cv0*1.10 || crossing_fraction(alt1,cs,\"TGA\")>cross_threshold))code=1;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            41,
+            41
+          ],
+          "snippet": "else if(cv2>cv0*1.035 && cv2>cv1*1.03 && (cv2>cv0*1.10 || crossing_fraction(alt2,cs,\"TAG\")>cross_threshold))code=2;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            47,
+            47
+          ],
+          "snippet": "vector<ORF> os=code==1?move(alt1):code==2?move(alt2):move(stdorfs);"
+        }
+      ]
+    },
+    {
+      "id": "seeds",
+      "title": "Choose training ORFs",
+      "detail": "Greedily take ORFs ≥360 nt, longest first, with overlaps ≤45 nt; keep other ORFs for later scoring.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            49,
+            49
+          ],
+          "snippet": "if(o.b-o.a>=360)seed.push_back"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            49,
+            49
+          ],
+          "snippet": "seed=greedy(move(seed),cs,45);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            23,
+            23
+          ],
+          "snippet": "return a.score>b.score;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            23,
+            23
+          ],
+          "snippet": "if(min(r,p.second)-max(l,p.first)>overlap)"
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "title": "Fit GC-binned hexamer models",
+      "detail": "Pool counts across 10 GC bins with Gaussian σ=1; smooth background by +1 and coding with mass 1,000.",
+      "methods": [
+        "model_training/model_choice/gc_content_selection"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            36,
+            36
+          ],
+          "snippet": "c.bin=valid?min(9,max(0,(int)(10.0*gc/valid))):5;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            50,
+            50
+          ],
+          "snippet": "for(int p=g.a+3;p+6<=g.b-3;p+=3)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            50,
+            50
+          ],
+          "snippet": "for(int p=0;p+6<=(int)s.size();p++)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            51,
+            51
+          ],
+          "snippet": "for(int bin=0;bin<10;bin++)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            51,
+            51
+          ],
+          "snippet": "double w=exp(-0.5*pow((j-bin)/1.0,2));"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            51,
+            51
+          ],
+          "snippet": "double pb=(B[h]+1)/(btotal+4096);double pp=(P[h]+1000*pb)/(ptotal+1000);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "auto &m=models[c.bin];"
+        }
+      ]
+    },
+    {
+      "id": "coding",
+      "title": "Sum in-frame hexamer scores",
+      "detail": "Use each contig's GC model; sum coding/background hexamer log odds every 3 nt for each candidate start.",
+      "methods": [
+        "coding_model/word_statistics/in_frame_word_log_odds"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            51,
+            51
+          ],
+          "snippet": "models[bin].w[h]=log(pp/pb);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "auto &m=models[c.bin];"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "double sum=0;int p=o.b-9;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "for(;p>=o.a;p-=3){int h=hex(s,p);if(h>=0)sum+=m.w[h];"
+        }
+      ]
+    },
+    {
+      "id": "starts",
+      "title": "Score translation starts",
+      "detail": "ATG/GTG/TTG: 1.5/0.6/0; boundary starts: 0.3. AGGA/GGAG/GAGG at 7–20 nt upstream adds 1.5.",
+      "methods": [
+        "translation_initiation/start_codon_model/start_codon_type_weights"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "double sb=st==o.frame&&o.partial?0.3:s.substr(st,3)==\"ATG\"?1.5:s.substr(st,3)==\"GTG\"?0.6:0;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "for(int k=max(0,st-20);k+4<=st-3;k++)"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "if(sub==\"AGGA\"||sub==\"GGAG\"||sub==\"GAGG\")motif=max(motif,1.5);"
+        }
+      ]
+    },
+    {
+      "id": "edges",
+      "title": "Boost boundary candidates",
+      "detail": "On contigs ≤1,500 nt, add 4 for an open terminal ORF or a start truncated at the frame boundary.",
+      "methods": [],
+      "condition": "If short contigs have edge ORFs",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            46,
+            46
+          ],
+          "snippet": "double edgebonus=4.0;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "(c.s.size()<=1500 && (o.open || (o.partial && st==o.frame))?edgebonus:0)"
+        }
+      ]
+    },
+    {
+      "id": "scores",
+      "title": "Combine coding and length",
+      "detail": "Below 200,000 input nt, weight coding/codon count by 0.6/0.3 and subtract 6; otherwise use 1/0.1 and 14.",
+      "methods": [
+        "coding_model/orf_length_statistics/orf_length_distribution"
+      ],
+      "condition": null,
+      "drops": "Candidates <90 nt or score ≤0",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            42,
+            42
+          ],
+          "snippet": "double intercept=total<200000?6.0:14.0;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            43,
+            43
+          ],
+          "snippet": "double coding=total<200000?0.6:1.0;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            44,
+            44
+          ],
+          "snippet": "double lengthweight=total<200000?0.3:0.1;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "double score=coding*sum+lengthweight*(len/3.0)-intercept+motif+sb+"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "int len=o.b-st;if(len<90)continue;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "if(score>0)cand.push_back({o.ci,o.dir,st,o.b,score,o.open});"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "title": "Select genes per contig",
+      "detail": "Prefix dynamic programming tests overlaps ≤90 nt at a cost of 0.06/nt, then traces a selected set.",
+      "methods": [
+        "gene_selection/global_optimisation/orf_chain_dynamic_programming",
+        "gene_selection/neighbour_terms/adjacent_gene_spacing_terms"
+      ],
+      "condition": null,
+      "drops": "Unselected candidates",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "if(ra!=rb)return ra<rb;return left(a,n)<left(b,n);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "int j=upper_bound(ends.begin(),ends.begin()+i,l)-ends.begin();"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "int ov=ends[k]-l;if(ov>90)break;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "if(lk>=l || (v[i].d==v[k].d && ((v[i].d? v[i].b%3:v[i].b%3)==(v[k].b%3))))continue;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            45,
+            45
+          ],
+          "snippet": "double overlapcost=0.06;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "double val=dp[k+1]-overlapcost*ov;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "double x=best+v[i].score;if(x>dp[i])"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "int q=prev[t]+1;t=q>0?bestidx[q]:-1;"
+        }
+      ]
+    },
+    {
+      "id": "emit",
+      "title": "Write stop-terminated genes",
+      "detail": "Omit selected open ORFs without reselection; write CDS rows with 1-based, stop-inclusive coordinates.",
+      "methods": [],
+      "condition": null,
+      "drops": "Selected ORFs without a stop",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "ofstream out(argv[2]);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "for(auto &g:chosen){if(g.open)continue;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            21,
+            21
+          ],
+          "snippet": "return g.d?n-g.b:g.a;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            22,
+            22
+          ],
+          "snippet": "return g.d?n-g.a:g.b;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            55,
+            55
+          ],
+          "snippet": "<<left(g,n)+1<<\"\\t\"<<right(g,n)"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "enumerate"
+    ],
+    [
+      "coverage"
+    ],
+    [
+      "crossings"
+    ],
+    [
+      "stop_rule"
+    ],
+    [
+      "seeds"
+    ],
+    [
+      "models"
+    ],
+    [
+      "coding"
+    ],
+    [
+      "starts"
+    ],
+    [
+      "edges"
+    ],
+    [
+      "scores"
+    ],
+    [
+      "select"
+    ],
+    [
+      "emit"
+    ]
+  ],
+  "loops": [],
+  "bypass": []
+}

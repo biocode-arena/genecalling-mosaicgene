@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1544" viewBox="0 0 480 1544" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How MosaicGene works</title>
+<desc id="figure-description">MosaicGene, genecalling: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1543" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">MosaicGene</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">genecalling · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,243 V267" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,335 V359" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,448 V472" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,540 V564" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,632 V656" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,745 V769" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,858 V882" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,971 V995" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1084 V1108" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1215 V1239" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1346 V1370" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1456 V1480" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="genome"/>
+<g data-stage="enumerate">
+<rect x="16" y="136" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="155.96" font-size="11" fill="#56657a" font-weight="600">Candidate generation</text>
+<text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Scan six reading frames</text>
+<text x="28" y="198.32" font-size="12" fill="#56657a">Read DNA; enumerate ORFs ≥90 nt under three stop rules, using</text>
+<text x="28" y="213.32" font-size="12" fill="#56657a">ATG/GTG/TTG or edge starts; retain open ends.</text>
+<text x="28" y="227.96" font-size="11" fill="#56657a">Drops: ORFs &lt;90 nt or cut by ambiguity</text>
+</g>
+<g data-stage="coverage">
+<rect x="16" y="267" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="288.04" font-size="14" fill="#202c3a" font-weight="600">Compare stop-rule coverage</text>
+<text x="28" y="308.32" font-size="12" fill="#56657a">For each rule, greedily sum lengths of ORFs ≥180 nt, longest first,</text>
+<text x="28" y="323.32" font-size="12" fill="#56657a">allowing overlaps ≤45 nt.</text>
+</g>
+<g data-stage="crossings">
+<rect x="16" y="359" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="378.96" font-size="11" fill="#56657a" font-weight="600">If coverage tests need support</text>
+<text x="28" y="401.04" font-size="14" fill="#202c3a" font-weight="600">Test internal stop codons</text>
+<text x="28" y="421.32" font-size="12" fill="#56657a">In ORFs ≥330 nt, test the fraction crossing TGA/TAG internally</text>
+<text x="28" y="436.32" font-size="12" fill="#56657a">against 0.08+1.1×max(0,GC−0.35).</text>
+</g>
+<g data-stage="stop_rule">
+<rect x="16" y="472" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="493.04" font-size="14" fill="#202c3a" font-weight="600">Choose one stop rule</text>
+<text x="28" y="513.32" font-size="12" fill="#56657a">Ignore TGA/TAG if coverage is &gt;1.035×standard and &gt;1.03×rival,</text>
+<text x="28" y="528.32" font-size="12" fill="#56657a">plus &gt;1.10×standard or codon support.</text>
+</g>
+<g data-stage="seeds">
+<rect x="16" y="564" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="585.04" font-size="14" fill="#202c3a" font-weight="600">Choose training ORFs</text>
+<text x="28" y="605.32" font-size="12" fill="#56657a">Greedily take ORFs ≥360 nt, longest first, with overlaps ≤45 nt; keep</text>
+<text x="28" y="620.32" font-size="12" fill="#56657a">other ORFs for later scoring.</text>
+</g>
+<g data-stage="models">
+<rect x="16" y="656" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="675.96" font-size="11" fill="#56657a" font-weight="600">Model training</text>
+<text x="28" y="698.04" font-size="14" fill="#202c3a" font-weight="600">Fit GC-binned hexamer models</text>
+<text x="28" y="718.32" font-size="12" fill="#56657a">Pool counts across 10 GC bins with Gaussian σ=1; smooth</text>
+<text x="28" y="733.32" font-size="12" fill="#56657a">background by +1 and coding with mass 1,000.</text>
+</g>
+<g data-stage="coding">
+<rect x="16" y="769" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="788.96" font-size="11" fill="#56657a" font-weight="600">Coding model</text>
+<text x="28" y="811.04" font-size="14" fill="#202c3a" font-weight="600">Sum in-frame hexamer scores</text>
+<text x="28" y="831.32" font-size="12" fill="#56657a">Use each contig&#x27;s GC model; sum coding/background hexamer log</text>
+<text x="28" y="846.32" font-size="12" fill="#56657a">odds every 3 nt for each candidate start.</text>
+</g>
+<g data-stage="starts">
+<rect x="16" y="882" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="901.96" font-size="11" fill="#56657a" font-weight="600">Translation initiation</text>
+<text x="28" y="924.04" font-size="14" fill="#202c3a" font-weight="600">Score translation starts</text>
+<text x="28" y="944.32" font-size="12" fill="#56657a">ATG/GTG/TTG: 1.5/0.6/0; boundary starts: 0.3. AGGA/GGAG/GAGG at</text>
+<text x="28" y="959.32" font-size="12" fill="#56657a">7–20 nt upstream adds 1.5.</text>
+</g>
+<g data-stage="edges">
+<rect x="16" y="995" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1014.96" font-size="11" fill="#56657a" font-weight="600">If short contigs have edge ORFs</text>
+<text x="28" y="1037.04" font-size="14" fill="#202c3a" font-weight="600">Boost boundary candidates</text>
+<text x="28" y="1057.32" font-size="12" fill="#56657a">On contigs ≤1,500 nt, add 4 for an open terminal ORF or a start</text>
+<text x="28" y="1072.32" font-size="12" fill="#56657a">truncated at the frame boundary.</text>
+</g>
+<g data-stage="scores">
+<rect x="16" y="1108" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1127.96" font-size="11" fill="#56657a" font-weight="600">Coding model</text>
+<text x="28" y="1150.04" font-size="14" fill="#202c3a" font-weight="600">Combine coding and length</text>
+<text x="28" y="1170.32" font-size="12" fill="#56657a">Below 200,000 input nt, weight coding/codon count by 0.6/0.3 and</text>
+<text x="28" y="1185.32" font-size="12" fill="#56657a">subtract 6; otherwise use 1/0.1 and 14.</text>
+<text x="28" y="1199.96" font-size="11" fill="#56657a">Drops: candidates &lt;90 nt or score ≤0</text>
+</g>
+<g data-stage="select">
+<rect x="16" y="1239" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1258.96" font-size="11" fill="#56657a" font-weight="600">Gene selection</text>
+<text x="28" y="1281.04" font-size="14" fill="#202c3a" font-weight="600">Select genes per contig</text>
+<text x="28" y="1301.32" font-size="12" fill="#56657a">Prefix dynamic programming tests overlaps ≤90 nt at a cost of</text>
+<text x="28" y="1316.32" font-size="12" fill="#56657a">0.06/nt, then traces a selected set.</text>
+<text x="28" y="1330.96" font-size="11" fill="#56657a">Drops: unselected candidates</text>
+</g>
+<g data-stage="emit">
+<rect x="16" y="1370" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1391.04" font-size="14" fill="#202c3a" font-weight="600">Write stop-terminated genes</text>
+<text x="28" y="1411.32" font-size="12" fill="#56657a">Omit selected open ORFs without reselection; write CDS rows with</text>
+<text x="28" y="1426.32" font-size="12" fill="#56657a">1-based, stop-inclusive coordinates.</text>
+<text x="28" y="1440.96" font-size="11" fill="#56657a">Drops: selected ORFs without a stop</text>
+</g>
+<g data-input="genome">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Genomic DNA</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1480" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1500.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Gene calls</text>
+<text x="240" y="1517.96" font-size="11" fill="#56657a" text-anchor="middle">GFF3</text>
+</g>
+</svg>

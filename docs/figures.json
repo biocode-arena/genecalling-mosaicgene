@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": false,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Scan six reading frames",
+    "Compare stop-rule coverage",
+    "Test internal stop codons",
+    "Choose one stop rule",
+    "Choose training ORFs",
+    "Fit GC-binned hexamer models",
+    "Sum in-frame hexamer scores",
+    "Score translation starts",
+    "Boost boundary candidates",
+    "Combine coding and length",
+    "Select genes per contig",
+    "Write stop-terminated genes"
+  ],
+  "tool": "MosaicGene",
+  "category": "genecalling",
+  "ontology_task": "genecalling",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 32,
+  "tool_method_count": 8,
+  "ontology_outside_count": 0,
+  "ontology_alt": "MosaicGene ranks 4 of 20 in genecalling (Combined 88.0, SOTA baseline 83.4). It uses 8 ontology methods; 0 are outside the reference library."
+}
